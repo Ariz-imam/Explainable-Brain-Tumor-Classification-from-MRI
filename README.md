@@ -1,5 +1,5 @@
 # Explainable Brain Tumor Classification from MRI
-### Image Processing + Deep Learning + Grad-CAM
+### Classical Image Processing • Deep Learning • Explainable AI • Ablation Study
 
 A compact, defensible research-style project combining classical image
 processing, texture analysis, and deep learning transfer learning for
@@ -218,6 +218,19 @@ preprocessing step — the same logic as a controlled experiment. This
 is a small but genuine instance of the scientific method, not just a
 model-fitting exercise.
 
+**What did the ablation study actually find?**
+The raw arm slightly outperformed the preprocessed arm on every metric
+(accuracy 0.810 vs. 0.797, ROC-AUC 0.946 vs. 0.940 — see Section 8 for
+full numbers). The likely explanation is that CLAHE and median filtering
+shift the image away from the contrast/noise statistics that
+EfficientNet-B0's ImageNet-pretrained filters were learned on, so
+preprocessing that would typically help a classical or hand-crafted
+feature pipeline doesn't automatically help a transfer-learning CNN. I'd
+also be upfront that each arm was only trained once, so part of this small
+gap could be ordinary training variance rather than a fully robust effect
+— a stronger version of this experiment would repeat each arm across
+multiple seeds.
+
 **What would you do with more time/data?**
 Extend to lesion segmentation (U-Net) to localize tumor boundaries
 precisely rather than only classify, and/or incorporate the genomic
@@ -266,22 +279,42 @@ Medical-Brain-Tumor-AI/
 
 ## 8. Results
 
-*(Populated automatically after running `run_pipeline.py` on your machine
-with the dataset in place — `results/logs/ablation_comparison_table.csv`
-and `results/plots/ablation_comparison.png` will contain the raw-vs-
-preprocessed comparison, `results/plots/training_curves_*.png` and
-`results/plots/roc_curve_*.png` will show training stability and
-per-class discrimination, `results/plots/preprocessing_steps.png` shows
-the CLAHE/median-filter pipeline on a real sample image, and
-`results/gradcam_examples/` will contain heatmap overlays for each class.)*
+Both ablation arms were trained for 15 epochs (frozen EfficientNet-B0
+backbone, classifier head only) on the Brain Tumor MRI Dataset test split
+(1,600 images, 400 per class).
 
 | Metric | Raw | Preprocessed (CLAHE + Median) |
 |---|---|---|
-| Accuracy | — | — |
-| Precision (macro) | — | — |
-| Recall (macro) | — | — |
-| F1 (macro) | — | — |
-| ROC-AUC (macro, OvR) | — | — |
+| Accuracy | 0.8100 | 0.7969 |
+| Precision (macro) | 0.8256 | 0.8176 |
+| Recall (macro) | 0.8100 | 0.7969 |
+| F1 (macro) | 0.8062 | 0.7921 |
+| ROC-AUC (macro, OvR) | 0.9462 | 0.9401 |
+
+Full plots for both arms are in `results/plots/` (training curves,
+confusion matrices, ROC curves) and Grad-CAM overlays are in
+`results/gradcam_examples/`.
+
+**Interpretation — the raw arm slightly outperformed the preprocessed
+arm on every metric (~1–1.5 points).** This is a real, reportable finding,
+not a failed experiment, and it's worth stating plainly rather than
+downplaying: preprocessing did not help here, and the likely explanation
+is transfer-learning-specific. EfficientNet-B0's pretrained low-level
+filters were learned on ImageNet's natural-photo contrast and noise
+statistics; CLAHE deliberately alters local contrast and the median filter
+removes fine texture detail, both of which shift the input further from
+the distribution those pretrained filters expect. Classical preprocessing
+that helps a hand-crafted-feature pipeline (e.g. GLCM + SVM) does not
+automatically help a pretrained deep network, and this ablation is
+evidence of exactly that gap.
+
+**Honest caveat:** each arm was trained once, with one random seed for
+classifier-head initialization and one train/validation split. A gap of
+this size (~1.3 points accuracy) could partly reflect ordinary run-to-run
+training variance rather than a robust effect of preprocessing. A more
+rigorous version of this study would repeat each arm across 3–5 seeds and
+report mean ± standard deviation before treating the difference as
+conclusive.
 
 ---
 
