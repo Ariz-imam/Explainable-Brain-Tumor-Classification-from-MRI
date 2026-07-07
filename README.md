@@ -144,7 +144,7 @@ Each stage can also be run independently (see each file's `if __name__ ==
 
 ---
 
-## 5. Methodology & Design Decisions (Interview Prep)
+## 5. Methodology & Design Decisions
 
 Every choice below has a one-paragraph justification. Read this section
 until you can answer each question without notes.
